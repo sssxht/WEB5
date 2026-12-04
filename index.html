@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Світ котиків</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ffe0f0, #e8dcff);
+            color: #553d62;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 38px;
+            color: #a34f91;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .information {
+            max-width: 850px;
+            margin: 0 auto 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px #00000015;
+        }
+
+        .information h2 {
+            color: #a34f91;
+        }
+
+        .facts {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .fact {
+            background: #fff0f8;
+            padding: 15px;
+            border-radius: 15px;
+            width: 220px;
+        }
+
+        .game {
+            max-width: 850px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px #00000015;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 250px;
+            margin: 20px auto;
+            background: linear-gradient(#dff5ff, #f7eaff);
+            border: 3px solid #d8b5ed;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        #cat {
+            position: absolute;
+            left: 0;
+            top: 90px;
+            font-size: 55px;
+            transition: none;
+            user-select: none;
+        }
+
+        #yarn {
+            position: absolute;
+            right: 30px;
+            bottom: 15px;
+            font-size: 35px;
+        }
+
+        button {
+            margin: 6px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 12px;
+            background: #bd83d5;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #9859b5;
+            transform: scale(1.05);
+        }
+
+        #status {
+            font-weight: bold;
+            color: #a34f91;
+            margin-top: 15px;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #80658c;
+        }
+
+        @media (max-width: 500px) {
+            h1 {
+                font-size: 29px;
+            }
+
+            .game {
+                padding: 15px;
+            }
+
+            button {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🐾 Світ котиків 🐾</h1>
+        <p class="subtitle">
+            Маленький інтерактивний сайт про наших пухнастих друзів!
+        </p>
+    </header>
+
+    <section class="information">
+        <h2>Цікаве про котиків 🐈</h2>
+
+        <p>
+            Коти — одні з найпопулярніших домашніх тварин у світі.
+            Вони допитливі, грайливі та дуже незалежні.
+            Кожен котик має власний характер і звички.
+        </p>
+
+        <div class="facts">
+            <div class="fact">
+                <h3>🐾 Сон</h3>
+                <p>Коти люблять багато відпочивати та спати.</p>
+            </div>
+
+            <div class="fact">
+                <h3>😺 Характер</h3>
+                <p>Кожен кіт має свою індивідуальність.</p>
+            </div>
+
+            <div class="fact">
+                <h3>🧶 Ігри</h3>
+                <p>Котики обожнюють гратися з іграшками.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="game">
+        <h2>Пограйся з котиком! 🧶</h2>
+
+        <p>
+            Використовуй кнопки, щоб керувати котиком
+            та спостерігати за його рухами.
+        </p>
+
+        <div class="stage" id="stage">
+            <div id="cat">🐈</div>
+            <div id="yarn">🧶</div>
+        </div>
+
+        <div class="controls">
+            <button onclick="startWalking()">▶ Бігти</button>
+            <button onclick="stopWalking()">⏸ Зупинити</button>
+            <button onclick="jumpCat()">⬆ Стрибнути</button>
+            <button onclick="speedUp()">⚡ Прискорити</button>
+            <button onclick="changeCat()">😺 Змінити котика</button>
+            <button onclick="resetCat()">🏠 Спочатку</button>
+        </div>
+
+        <p id="status">Котик відпочиває 💤</p>
+    </section>
+
+    <footer>
+        <p>Сайт створено для лабораторної роботи з JavaScript ❤️</p>
+    </footer>
+
+    <script>
+        // Отримання елементів сторінки
+        const cat = document.getElementById("cat");
+        const stage = document.getElementById("stage");
+        const yarn = document.getElementById("yarn");
+        const statusText = document.getElementById("status");
+
+        // Змінні для керування котиком
+        let posX = 0;
+        let direction = 1;
+        let speed = 2;
+        let animationId = null;
+        let yarnAngle = 0;
+        let isJumping = false;
+
+        // Масив різних котиків
+        const catSkins = ["🐈", "🐈‍⬛"];
+        let currentSkin = 0;
+
+        // Анімація руху котика
+        function animate() {
+            const maxRight = stage.clientWidth - 80;
+
+            posX += speed * direction;
+
+            if (posX >= maxRight) {
+                posX = maxRight;
+                direction = -1;
+                cat.style.transform = "scaleX(1)";
+            }
+
+            if (posX <= 0) {
+                posX = 0;
+                direction = 1;
+                cat.style.transform = "scaleX(-1)";
+            }
+
+            cat.style.left = posX + "px";
+
+            // Обертання клубка
+            yarnAngle += 3;
+            yarn.style.transform = "rotate(" + yarnAngle + "deg)";
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Запуск руху
+        function startWalking() {
+            if (animationId === null) {
+                animationId = requestAnimationFrame(animate);
+                statusText.innerHTML = "Котик бігає! 🐾";
+            }
+        }
+
+        // Зупинка руху
+        function stopWalking() {
+            if (animationId !== null) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+
+            statusText.innerHTML = "Котик зупинився 💤";
+        }
+
+        // Плавний стрибок котика
+        function jumpCat() {
+            if (isJumping) return;
+
+            isJumping = true;
+
+            const startY = 90;
+            const jumpHeight = 100;
+            const duration = 600;
+            let startTime = null;
+
+            function jumpAnimation(timestamp) {
+                if (startTime === null) {
+                    startTime = timestamp;
+                }
+
+                let progress = (timestamp - startTime) / duration;
+
+                if (progress > 1) {
+                    progress = 1;
+                }
+
+                // Розрахунок плавної дуги стрибка
+                let y = startY - jumpHeight * 4 * progress * (1 - progress);
+
+                cat.style.top = y + "px";
+
+                if (progress < 1) {
+                    requestAnimationFrame(jumpAnimation);
+                } else {
+                    cat.style.top = startY + "px";
+                    isJumping = false;
+                }
+            }
+
+            requestAnimationFrame(jumpAnimation);
+
+            statusText.innerHTML = "Котик стрибає! 😸";
+        }
+
+        // Збільшення швидкості
+        function speedUp() {
+            speed += 1;
+            statusText.innerHTML = "Швидкість котика: " + speed;
+        }
+
+        // Зміна зовнішнього вигляду котика
+        function changeCat() {
+            currentSkin++;
+
+            if (currentSkin >= catSkins.length) {
+                currentSkin = 0;
+            }
+
+            cat.innerHTML = catSkins[currentSkin];
+            statusText.innerHTML = "Новий котик! 😻";
+        }
+
+        // Повернення до початкового стану
+        function resetCat() {
+            stopWalking();
+
+            posX = 0;
+            direction = 1;
+            speed = 2;
+            yarnAngle = 0;
+            currentSkin = 0;
+            isJumping = false;
+
+            cat.style.left = "0px";
+            cat.style.top = "90px";
+            cat.style.transform = "scaleX(1)";
+            cat.innerHTML = "🐈";
+
+            yarn.style.transform = "rotate(0deg)";
+
+            statusText.innerHTML = "Котик відпочиває 💤";
+        }
+    </script>
+
+</body>
+</html>
